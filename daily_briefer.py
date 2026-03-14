@@ -7,39 +7,34 @@ root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 sys.path.append(root_dir)
 
 from dotenv import load_dotenv
-load_dotenv()
-
 from langchain_openai import ChatOpenAI
 from langchain.agents import create_agent
 from langchain.messages import HumanMessage, AIMessage
 from langgraph.checkpoint.memory import InMemorySaver
-
 from langchain_mcp_adapters.client import MultiServerMCPClient
 import asyncio
 from scripts import utils, base_tools, prompts
-
 import time, random
 
 # Set UTF-8 encoding for Windows console
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding="utf-8")
 
-root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.append(root_dir)
-
 load_dotenv()
 
+#Setting up the model
 model = ChatOpenAI(
     api_key=os.getenv("OPENROUTER_API_KEY"),
     base_url="https://openrouter.ai/api/v1",
     model="gpt-5-nano"
 )
 
+# Setting up the Short term memory
 checkpointer = InMemorySaver()
 
+# Functions
 async def get_tools():
     mcp_config = utils.load_mcp_config("gmail", "yahoo-finance")
-    # print("mcp config loaded:", mcp_config)
 
     client = MultiServerMCPClient(mcp_config)
 
